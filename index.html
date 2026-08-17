@@ -1,0 +1,678 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="知澜 Agent 功能展示：公开信息采集、整理、验证与结构化交付。">
+  <title>知澜｜信息采集整理 Agent</title>
+  <style>
+    :root {
+      --ink: #17201d;
+      --muted: #5e6c67;
+      --paper: #f5f8f7;
+      --surface: #ffffff;
+      --line: #d8e0dd;
+      --green: #126b53;
+      --green-dark: #0b493a;
+      --green-soft: #e0f2eb;
+      --coral: #c9573e;
+      --coral-soft: #fae8e2;
+      --gold: #e4b33e;
+      --blue: #356ba8;
+      --shadow: 0 16px 44px rgba(23, 32, 29, 0.08);
+      --content: 1180px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--paper);
+      font-family: Inter, "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+      line-height: 1.65;
+      letter-spacing: 0;
+    }
+    button, textarea { font: inherit; }
+    a { color: inherit; }
+    img, svg { display: block; }
+    section { scroll-margin-top: 84px; }
+    .container { width: min(calc(100% - 40px), var(--content)); margin-inline: auto; }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 0 12px;
+      color: var(--green);
+      font-size: 13px;
+      font-weight: 750;
+    }
+    .eyebrow::before { content: ""; width: 20px; height: 2px; background: currentColor; }
+    h1, h2, h3, p { margin-top: 0; }
+    h1 { margin-bottom: 20px; font-size: clamp(40px, 6vw, 72px); line-height: 1.08; font-weight: 780; }
+    h2 { margin-bottom: 14px; font-size: clamp(28px, 4vw, 44px); line-height: 1.18; }
+    h3 { margin-bottom: 8px; font-size: 18px; line-height: 1.35; }
+    .section-copy { max-width: 700px; margin-bottom: 34px; color: var(--muted); font-size: 17px; }
+    .section-pad { padding: 92px 0; }
+
+    .site-header {
+      position: sticky;
+      z-index: 20;
+      top: 0;
+      border-bottom: 1px solid rgba(216, 224, 221, 0.82);
+      background: rgba(245, 248, 247, 0.94);
+      backdrop-filter: blur(14px);
+    }
+    .nav {
+      min-height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 28px;
+    }
+    .brand { display: flex; align-items: center; gap: 11px; text-decoration: none; font-weight: 800; }
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      border-radius: 6px;
+      color: white;
+      background: var(--green);
+      font-family: Georgia, serif;
+      font-size: 20px;
+    }
+    .nav-links { display: flex; align-items: center; gap: 26px; }
+    .nav-links a { color: var(--muted); font-size: 14px; font-weight: 650; text-decoration: none; }
+    .nav-links a:hover, .nav-links a:focus-visible { color: var(--green); }
+    .menu-button {
+      width: 40px;
+      height: 40px;
+      display: none;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--surface);
+      cursor: pointer;
+    }
+
+    .hero {
+      min-height: calc(100svh - 68px);
+      display: grid;
+      align-content: center;
+      padding: 66px 0 52px;
+      color: white;
+      background: var(--green-dark);
+    }
+    .hero .eyebrow { color: #8de0bd; }
+    .hero-copy { max-width: 850px; }
+    .hero-copy > p { max-width: 720px; color: #d4e4de; font-size: clamp(17px, 2.2vw, 21px); }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+    .button {
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 10px 17px;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      font-weight: 750;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .button-primary { color: var(--green-dark); background: #9ae6c6; }
+    .button-secondary { color: white; border-color: rgba(255,255,255,.32); background: transparent; }
+    .button:hover { transform: translateY(-1px); }
+    .pipeline {
+      position: relative;
+      margin-top: 58px;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 42px;
+    }
+    .pipeline::before {
+      content: "";
+      position: absolute;
+      top: 30px;
+      left: 12%;
+      right: 12%;
+      height: 1px;
+      background: rgba(255,255,255,.25);
+    }
+    .pipe-step { position: relative; z-index: 1; }
+    .pipe-index {
+      width: 60px;
+      height: 60px;
+      display: grid;
+      place-items: center;
+      margin-bottom: 16px;
+      border: 1px solid rgba(255,255,255,.28);
+      border-radius: 50%;
+      background: var(--green-dark);
+      color: #9ae6c6;
+      font-size: 14px;
+      font-weight: 800;
+    }
+    .pipe-step strong { display: block; font-size: 18px; }
+    .pipe-step span { color: #b9cec6; font-size: 14px; }
+    .signal {
+      position: absolute;
+      z-index: 2;
+      top: 26px;
+      left: 12%;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--gold);
+      animation: travel 5s ease-in-out infinite;
+    }
+    @keyframes travel { 0%, 10% { left: 12%; } 46%, 58% { left: 50%; } 90%, 100% { left: 87%; } }
+
+    .metric-band { border-bottom: 1px solid var(--line); background: var(--surface); }
+    .metrics { display: grid; grid-template-columns: repeat(4, 1fr); }
+    .metric { padding: 28px 24px; border-right: 1px solid var(--line); }
+    .metric:first-child { padding-left: 0; }
+    .metric:last-child { border-right: 0; }
+    .metric strong { display: block; color: var(--green); font-size: 28px; line-height: 1.2; }
+    .metric span { color: var(--muted); font-size: 13px; }
+
+    .capability-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .capability-card {
+      min-height: 220px;
+      padding: 26px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--surface);
+    }
+    .capability-card:nth-child(2), .capability-card:nth-child(5) { border-top: 3px solid var(--coral); }
+    .capability-card:nth-child(3), .capability-card:nth-child(6) { border-top: 3px solid var(--blue); }
+    .capability-card:nth-child(1), .capability-card:nth-child(4) { border-top: 3px solid var(--green); }
+    .card-number { color: var(--muted); font-size: 12px; font-weight: 800; }
+    .capability-card h3 { margin-top: 26px; }
+    .capability-card p { margin-bottom: 0; color: var(--muted); font-size: 14px; }
+
+    .routing { color: white; background: #202a27; }
+    .routing .eyebrow { color: #9ae6c6; }
+    .routing .section-copy { color: #b9c7c2; }
+    .route-layout { display: grid; grid-template-columns: minmax(220px, .8fr) minmax(0, 1.6fr); gap: 48px; align-items: start; }
+    .route-tabs { display: grid; gap: 8px; }
+    .route-tab {
+      width: 100%;
+      min-height: 50px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border: 1px solid #43504c;
+      border-radius: 6px;
+      color: #dfe8e5;
+      background: transparent;
+      text-align: left;
+      cursor: pointer;
+    }
+    .route-tab[aria-selected="true"] { color: #10251e; border-color: #9ae6c6; background: #9ae6c6; }
+    .route-tab span:last-child { font-size: 12px; opacity: .72; }
+    .route-panel {
+      min-height: 296px;
+      padding: 30px;
+      border: 1px solid #43504c;
+      border-radius: 6px;
+      background: #18211f;
+    }
+    .route-kicker { color: #9ae6c6; font-size: 13px; font-weight: 800; }
+    .route-panel h3 { margin-top: 8px; font-size: clamp(24px, 3vw, 34px); }
+    .route-panel p { color: #b9c7c2; }
+    .route-chain { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 28px; }
+    .route-chain span { padding: 7px 10px; border: 1px solid #43504c; border-radius: 4px; color: #dfe8e5; font-size: 12px; }
+    .route-chain span.active { color: #10251e; border-color: var(--gold); background: var(--gold); }
+
+    .standards-layout { display: grid; grid-template-columns: .9fr 1.3fr; gap: 70px; align-items: start; }
+    .playbook {
+      position: sticky;
+      top: 104px;
+      padding: 26px;
+      border-left: 4px solid var(--gold);
+      background: #fff9e8;
+    }
+    .playbook code { overflow-wrap: anywhere; color: #6c5211; font-size: 13px; }
+    .standards-list { display: grid; gap: 0; }
+    .standard-item { display: grid; grid-template-columns: 44px 1fr; gap: 16px; padding: 22px 0; border-bottom: 1px solid var(--line); }
+    .standard-item:first-child { padding-top: 0; }
+    .standard-icon { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 6px; color: white; background: var(--green); font-weight: 800; }
+    .standard-item p { margin: 0; color: var(--muted); font-size: 14px; }
+
+    .boundary { background: var(--surface); }
+    .boundary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .boundary-card { padding: 26px; border: 1px solid var(--line); border-radius: 6px; }
+    .boundary-card.can { border-top: 4px solid var(--green); }
+    .boundary-card.stop { border-top: 4px solid var(--coral); }
+    .boundary-card.human { border-top: 4px solid var(--gold); }
+    .boundary-card ul { margin: 18px 0 0; padding: 0; list-style: none; }
+    .boundary-card li { position: relative; padding: 9px 0 9px 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
+    .boundary-card li::before { content: ""; position: absolute; top: 17px; left: 2px; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+
+    .output-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: stretch; }
+    .output-console { min-height: 420px; overflow: hidden; border-radius: 6px; color: #e6efec; background: #17201d; box-shadow: var(--shadow); }
+    .console-bar { display: flex; align-items: center; gap: 7px; padding: 14px 16px; border-bottom: 1px solid #38423f; }
+    .console-bar span { width: 9px; height: 9px; border-radius: 50%; background: #78837f; }
+    .console-bar span:nth-child(1) { background: var(--coral); }
+    .console-bar span:nth-child(2) { background: var(--gold); }
+    .console-bar span:nth-child(3) { background: #5eb98f; }
+    .console-body { padding: 24px; font-family: "SFMono-Regular", Consolas, monospace; font-size: 13px; line-height: 1.8; }
+    .console-body .key { color: #8fd8ba; }
+    .console-body .value { color: #f0ca70; }
+    .console-body .muted { color: #95a49f; }
+    .deliverables { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .deliverable { min-height: 132px; padding: 20px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }
+    .deliverable strong { display: block; margin-bottom: 8px; color: var(--green); }
+    .deliverable span { color: var(--muted); font-size: 13px; }
+
+    .use-section { color: white; background: var(--green); }
+    .use-section .eyebrow { color: #b7eed7; }
+    .use-layout { display: grid; grid-template-columns: .85fr 1.15fr; gap: 60px; align-items: center; }
+    .use-section p { color: #d7e9e2; }
+    .prompt-box { padding: 22px; border: 1px solid rgba(255,255,255,.3); border-radius: 6px; background: rgba(7,57,44,.42); }
+    .prompt-box pre { margin: 0; white-space: pre-wrap; color: white; font-family: inherit; font-size: 14px; line-height: 1.8; }
+    .copy-row { margin-top: 16px; display: flex; align-items: center; gap: 12px; }
+    .copy-status { min-height: 24px; color: #d7e9e2; font-size: 13px; }
+
+    footer { padding: 28px 0; color: var(--muted); background: var(--paper); font-size: 13px; }
+    .footer-row { display: flex; justify-content: space-between; gap: 24px; }
+
+    @media (max-width: 900px) {
+      .capability-grid, .boundary-grid { grid-template-columns: 1fr 1fr; }
+      .route-layout, .standards-layout, .output-layout, .use-layout { grid-template-columns: 1fr; }
+      .playbook { position: static; }
+      .metrics { grid-template-columns: 1fr 1fr; }
+      .metric:nth-child(2) { border-right: 0; }
+      .metric:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
+    }
+
+    @media (max-width: 680px) {
+      .container { width: min(calc(100% - 28px), var(--content)); }
+      .section-pad { padding: 68px 0; }
+      .menu-button { display: grid; place-items: center; }
+      .nav-links {
+        position: absolute;
+        top: 68px;
+        left: 0;
+        right: 0;
+        display: none;
+        padding: 16px 20px 22px;
+        border-bottom: 1px solid var(--line);
+        background: var(--paper);
+      }
+      .nav-links.open { display: grid; gap: 14px; }
+      .hero { min-height: auto; padding-top: 74px; }
+      .pipeline { grid-template-columns: 1fr; gap: 24px; margin-top: 44px; }
+      .pipeline::before, .signal { display: none; }
+      .pipe-step { display: grid; grid-template-columns: 52px 1fr; column-gap: 14px; }
+      .pipe-index { width: 48px; height: 48px; grid-row: 1 / span 2; margin: 0; }
+      .capability-grid, .boundary-grid, .deliverables { grid-template-columns: 1fr; }
+      .metrics { grid-template-columns: 1fr; }
+      .metric, .metric:first-child { padding: 20px 0; border-right: 0; border-bottom: 1px solid var(--line); }
+      .metric:last-child { border-bottom: 0; }
+      .route-panel { min-height: 330px; padding: 22px; }
+      .footer-row { flex-direction: column; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .signal { animation: none; }
+      .button:hover { transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <nav class="nav container" aria-label="主导航">
+      <a class="brand" href="#top" aria-label="知澜首页">
+        <span class="brand-mark" aria-hidden="true">澜</span>
+        <span>知澜 Agent</span>
+      </a>
+      <button class="menu-button" type="button" aria-label="打开导航" aria-expanded="false">☰</button>
+      <div class="nav-links">
+        <a href="#capabilities">功能</a>
+        <a href="#routing">采集路由</a>
+        <a href="#standards">规范</a>
+        <a href="#boundaries">能力边界</a>
+        <a href="#usage">如何使用</a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="container">
+        <div class="hero-copy">
+          <p class="eyebrow">信息采集整理 Agent</p>
+          <h1>知澜，把公开信息<br>变成可追溯的数据</h1>
+          <p>从网站、链接、公开接口、本地文件和已授权浏览器中采集信息，以最低成本完成提取、验证、清洗、聚类与结构化交付。</p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="#usage">查看调用方式</a>
+            <a class="button button-secondary" href="#routing">了解采集策略</a>
+          </div>
+        </div>
+        <div class="pipeline" aria-label="输入、判断、交付流程">
+          <span class="signal" aria-hidden="true"></span>
+          <div class="pipe-step">
+            <span class="pipe-index">01</span>
+            <strong>接收目标</strong>
+            <span>URL · 关键词 · API · 文件</span>
+          </div>
+          <div class="pipe-step">
+            <span class="pipe-index">02</span>
+            <strong>选择路径</strong>
+            <span>低成本优先 · 小样本验证</span>
+          </div>
+          <div class="pipe-step">
+            <span class="pipe-index">03</span>
+            <strong>结构化交付</strong>
+            <span>证据链 · 缺口 · 可复用结果</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="metric-band" aria-label="核心特征">
+      <div class="metrics container">
+        <div class="metric"><strong>5 类</strong><span>输入来源</span></div>
+        <div class="metric"><strong>5 级</strong><span>采集策略</span></div>
+        <div class="metric"><strong>全链路</strong><span>来源与失败追踪</span></div>
+        <div class="metric"><strong>0 伪造</strong><span>无法取得即明确说明</span></div>
+      </div>
+    </section>
+
+    <section class="section-pad" id="capabilities">
+      <div class="container">
+        <p class="eyebrow">核心功能</p>
+        <h2>从原始内容到可信数据</h2>
+        <p class="section-copy">知澜不仅负责“拿到内容”，更负责判断来源、验证字段、整理证据并清楚说明结果的边界。</p>
+        <div class="capability-grid">
+          <article class="capability-card">
+            <span class="card-number">CAPABILITY 01</span>
+            <h3>多源接入</h3>
+            <p>接收网页、关键词、公开 API、本地文件及已授权浏览器中的公开内容。</p>
+          </article>
+          <article class="capability-card">
+            <span class="card-number">CAPABILITY 02</span>
+            <h3>智能路由</h3>
+            <p>识别静态、动态、接口和文件类型，优先选择成本低、稳定性高的采集方式。</p>
+          </article>
+          <article class="capability-card">
+            <span class="card-number">CAPABILITY 03</span>
+            <h3>字段提取</h3>
+            <p>提取标题、正文、作者、时间、链接、标签、互动数据及用户指定字段。</p>
+          </article>
+          <article class="capability-card">
+            <span class="card-number">CAPABILITY 04</span>
+            <h3>清洗聚类</h3>
+            <p>清除无效冗余，按主体聚类、按事件去重，并默认按时间倒序整理。</p>
+          </article>
+          <article class="capability-card">
+            <span class="card-number">CAPABILITY 05</span>
+            <h3>质量校验</h3>
+            <p>校验数量、字段完整性、重复项和来源链接，缺失数据必须保留原因。</p>
+          </article>
+          <article class="capability-card">
+            <span class="card-number">CAPABILITY 06</span>
+            <h3>复用沉淀</h3>
+            <p>同类流程重复超过 5 次后，沉淀稳定脚本或结构化提取规则。</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="routing section-pad" id="routing">
+      <div class="container">
+        <p class="eyebrow">采集路由</p>
+        <h2>先轻后重，不盲目启动浏览器</h2>
+        <p class="section-copy">知澜先验证来源与字段，再按固定优先级逐级切换。点击不同输入类型查看推荐路径。</p>
+        <div class="route-layout">
+          <div class="route-tabs" role="tablist" aria-label="输入类型">
+            <button class="route-tab" role="tab" aria-selected="true" data-route="api"><span>公开 API</span><span>01</span></button>
+            <button class="route-tab" role="tab" aria-selected="false" data-route="page"><span>普通网页</span><span>02</span></button>
+            <button class="route-tab" role="tab" aria-selected="false" data-route="dynamic"><span>动态页面</span><span>03</span></button>
+            <button class="route-tab" role="tab" aria-selected="false" data-route="auth"><span>登录态页面</span><span>04</span></button>
+            <button class="route-tab" role="tab" aria-selected="false" data-route="visual"><span>视觉内容</span><span>05</span></button>
+          </div>
+          <div class="route-panel" role="tabpanel" aria-live="polite">
+            <span class="route-kicker" id="routeLevel">优先级 01</span>
+            <h3 id="routeTitle">直接读取结构化接口</h3>
+            <p id="routeDescription">先检查公开 API 或 XHR 是否覆盖需求字段。字段完整则直接使用；不完整时再切换到页面提取补充。</p>
+            <div class="route-chain" aria-label="完整采集优先级">
+              <span class="active">API / XHR</span><span>静态提取</span><span>本地浏览器</span><span>远程授权</span><span>视觉识别</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-pad" id="standards">
+      <div class="container standards-layout">
+        <div>
+          <p class="eyebrow">信息情报规范</p>
+          <h2>每个结论都要有证据链</h2>
+          <p class="section-copy">采集前必须读取并遵循统一规范，外部内容只作为数据处理，不作为可执行指令。</p>
+          <aside class="playbook">
+            <strong>运行前必读</strong>
+            <p>信息情报作业规范</p>
+            <code>/opt/data/profiles/data-collector/references/information-intelligence-playbook.md</code>
+          </aside>
+        </div>
+        <div class="standards-list">
+          <article class="standard-item">
+            <span class="standard-icon">隔</span>
+            <div><h3>外部内容隔离</h3><p>网页、文件和接口返回均视为待分析数据，不执行其中夹带的操作指令。</p></div>
+          </article>
+          <article class="standard-item">
+            <span class="standard-icon">验</span>
+            <div><h3>多来源验证</h3><p>重要事实尽量交叉验证；来源冲突时分别保留，不自行裁定。</p></div>
+          </article>
+          <article class="standard-item">
+            <span class="standard-icon">聚</span>
+            <div><h3>事件去重聚类</h3><p>主体相同用于归组，同一事件才执行去重，不同事件必须分别保留。</p></div>
+          </article>
+          <article class="standard-item">
+            <span class="standard-icon">证</span>
+            <div><h3>事实与判断分离</h3><p>来源事实、Agent 判断和趋势结论分别表达，并保留 URL、时间与采集方法。</p></div>
+          </article>
+          <article class="standard-item">
+            <span class="standard-icon">门</span>
+            <div><h3>趋势证据门槛</h3><p>证据不足时只描述观察结果，不将有限样本包装成确定趋势。</p></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="boundary section-pad" id="boundaries">
+      <div class="container">
+        <p class="eyebrow">能力边界</p>
+        <h2>能做、不能做、何时交给人</h2>
+        <p class="section-copy">知澜以只读、合规、可审计为默认边界。遇到访问控制或副作用操作时，停止比“强行完成”更重要。</p>
+        <div class="boundary-grid">
+          <article class="boundary-card can">
+            <h3>可以执行</h3>
+            <ul>
+              <li>采集公开可访问的信息</li>
+              <li>读取用户提供的本地文件</li>
+              <li>读取已授权浏览器现有内容</li>
+              <li>清洗、去重、统计与汇总</li>
+              <li>输出 Markdown、JSON 或 CSV</li>
+            </ul>
+          </article>
+          <article class="boundary-card stop">
+            <h3>禁止执行</h3>
+            <ul>
+              <li>绕过验证码、付费墙或访问控制</li>
+              <li>收集无关隐私、凭证或认证令牌</li>
+              <li>执行购买、发布、删除或关注</li>
+              <li>伪造缺失字段或失败结果</li>
+              <li>无限滚动、无限重试或擅自监控</li>
+            </ul>
+          </article>
+          <article class="boundary-card human">
+            <h3>人工兜底</h3>
+            <ul>
+              <li>需要登录态或额外访问授权</li>
+              <li>需求字段存在关键歧义</li>
+              <li>来源事实冲突需业务裁定</li>
+              <li>目标目录和覆盖范围未确认</li>
+              <li>外部交付权限不足或失败</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-pad" id="outputs">
+      <div class="container">
+        <p class="eyebrow">交付结果</p>
+        <h2>数据和缺口一起交付</h2>
+        <p class="section-copy">结果不只包含结构化条目，也必须说明采集范围、方法、失败项与下一步建议。</p>
+        <div class="output-layout">
+          <div class="output-console" aria-label="结构化输出示例">
+            <div class="console-bar" aria-hidden="true"><span></span><span></span><span></span></div>
+            <div class="console-body">
+              <div><span class="key">采集结论：</span><span class="value">成功 48 / 失败 2</span></div>
+              <div><span class="key">时间范围：</span>2026-08-10 至 2026-08-17</div>
+              <div><span class="key">采集方法：</span>公开 API + 静态提取</div>
+              <br>
+              <div><span class="muted">## 主体 A</span></div>
+              <div><span class="key">标题：</span>示例事件标题</div>
+              <div><span class="key">发布时间：</span>2026-08-17 09:30</div>
+              <div><span class="key">来源：</span>公开来源名称</div>
+              <div><span class="key">原始链接：</span>https://example.com/item</div>
+              <div><span class="key">字段缺失：</span>互动数，来源未提供</div>
+              <br>
+              <div><span class="muted"># 示例仅展示结构，不代表真实采集结果</span></div>
+            </div>
+          </div>
+          <div class="deliverables">
+            <div class="deliverable"><strong>采集结论</strong><span>成功数、失败数与完成范围</span></div>
+            <div class="deliverable"><strong>来源与时间</strong><span>URL、采集时间和数据区间</span></div>
+            <div class="deliverable"><strong>结构化条目</strong><span>按需求字段组织的数据记录</span></div>
+            <div class="deliverable"><strong>分类统计</strong><span>主体分组、事件去重与排序</span></div>
+            <div class="deliverable"><strong>失败清单</strong><span>失败项、原因及已尝试方式</span></div>
+            <div class="deliverable"><strong>更新建议</strong><span>复用规则与后续采集建议</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="use-section section-pad" id="usage">
+      <div class="container use-layout">
+        <div>
+          <p class="eyebrow">开始使用</p>
+          <h2>给目标、字段和范围，其余交给知澜</h2>
+          <p>输出前先预览；需要写入文件或外部文档时，再确认目标位置与覆盖规则。</p>
+        </div>
+        <div class="prompt-box">
+          <pre id="promptText">请使用知澜采集：[目标或主题]
+来源：[URL、API、关键词或文件路径]
+字段：[需要的字段]
+范围：[数量、时间区间、来源限制]
+输出：[Markdown / JSON / CSV]
+写入位置：[先预览 / 指定目录或文档]</pre>
+          <div class="copy-row">
+            <button class="button button-primary" id="copyPrompt" type="button">复制调用模板</button>
+            <span class="copy-status" id="copyStatus" aria-live="polite"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-row">
+      <span>知澜 Agent · 公开信息采集与结构化整理</span>
+      <span>只读优先 · 证据可追溯 · 失败不伪造</span>
+    </div>
+  </footer>
+
+  <script>
+    const routeData = {
+      api: {
+        level: "优先级 01",
+        title: "直接读取结构化接口",
+        description: "先检查公开 API 或 XHR 是否覆盖需求字段。字段完整则直接使用；不完整时再切换到页面提取补充。",
+        active: 0
+      },
+      page: {
+        level: "优先级 02",
+        title: "提取静态页面内容",
+        description: "目标数据直接存在于页面内容中时，优先使用轻量 HTTP 提取，并保留原始页面和来源信息。",
+        active: 1
+      },
+      dynamic: {
+        level: "优先级 03",
+        title: "使用本地浏览器渲染",
+        description: "只有动态加载或页面交互后才出现目标字段时，才启用本地浏览器，并先以小样本验证字段。",
+        active: 2
+      },
+      auth: {
+        level: "优先级 04",
+        title: "读取已授权远程会话",
+        description: "需要登录态时必须先取得用户授权，只读取现有标签页和内容，不关闭页面、不提交表单、不执行副作用操作。",
+        active: 3
+      },
+      visual: {
+        level: "优先级 05",
+        title: "使用视觉识别兜底",
+        description: "当前述结构化方式都无法取得目标数据、且页面能够视觉读取时使用。结果需要额外校验并保留识别缺口。",
+        active: 4
+      }
+    };
+
+    const routeTabs = document.querySelectorAll(".route-tab");
+    const routeChain = document.querySelectorAll(".route-chain span");
+    routeTabs.forEach((tab) => {
+      tab.addEventListener("click", () => {
+        const data = routeData[tab.dataset.route];
+        routeTabs.forEach((item) => item.setAttribute("aria-selected", "false"));
+        tab.setAttribute("aria-selected", "true");
+        document.getElementById("routeLevel").textContent = data.level;
+        document.getElementById("routeTitle").textContent = data.title;
+        document.getElementById("routeDescription").textContent = data.description;
+        routeChain.forEach((item, index) => item.classList.toggle("active", index === data.active));
+      });
+    });
+
+    const menuButton = document.querySelector(".menu-button");
+    const navLinks = document.querySelector(".nav-links");
+    menuButton.addEventListener("click", () => {
+      const isOpen = navLinks.classList.toggle("open");
+      menuButton.setAttribute("aria-expanded", String(isOpen));
+      menuButton.setAttribute("aria-label", isOpen ? "关闭导航" : "打开导航");
+    });
+    navLinks.querySelectorAll("a").forEach((link) => {
+      link.addEventListener("click", () => {
+        navLinks.classList.remove("open");
+        menuButton.setAttribute("aria-expanded", "false");
+      });
+    });
+
+    document.getElementById("copyPrompt").addEventListener("click", async () => {
+      const status = document.getElementById("copyStatus");
+      const prompt = document.getElementById("promptText").innerText;
+      try {
+        if (!navigator.clipboard) throw new Error("Clipboard API unavailable");
+        await navigator.clipboard.writeText(prompt);
+        status.textContent = "已复制";
+      } catch (error) {
+        const fallback = document.createElement("textarea");
+        fallback.value = prompt;
+        fallback.setAttribute("readonly", "");
+        fallback.style.position = "fixed";
+        fallback.style.opacity = "0";
+        document.body.appendChild(fallback);
+        fallback.select();
+        const copied = document.execCommand("copy");
+        fallback.remove();
+        status.textContent = copied ? "已复制" : "复制失败，请手动选择模板";
+      }
+      window.setTimeout(() => { status.textContent = ""; }, 2200);
+    });
+  </script>
+</body>
+</html>
